@@ -12,6 +12,7 @@ Production **Express 5**, **MongoDB 8**, **Stripe 23**, and **Firebase Auth** RE
 [![jose](https://img.shields.io/badge/jose-6.3.1-181420?style=flat-square)](https://github.com/panva/jose)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white)](https://rhythm-verse-dance-school-server.vercel.app/api-docs)
 [![Hosting](https://img.shields.io/badge/Hosted_on-Vercel_Serverless-000000?style=flat-square&logo=vercel&logoColor=white)](https://rhythm-verse-dance-school-server.vercel.app)
+[![Server CI](https://img.shields.io/github/actions/workflow/status/kamru1i/rhythmverse-dance-school-server/ci.yml?branch=main&style=flat-square&label=Server%20CI)](https://github.com/kamru1i/rhythmverse-dance-school-server/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/node%3Atest-12%2F12_passing-059669?style=flat-square)](#security--engineering-highlights)
 [![npm audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-059669?style=flat-square&logo=npm&logoColor=white)](#security--engineering-highlights)
 
@@ -24,8 +25,8 @@ Production **Express 5**, **MongoDB 8**, **Stripe 23**, and **Firebase Auth** RE
 
 > **Quick Check — Live Public `GET` Endpoints (1-Click Browser Test)**
 > - Health Check: [`/health`](https://rhythm-verse-dance-school-server.vercel.app/health)
-> - Approved Classes Catalog: [`/classes`](https://rhythm-verse-dance-school-server.vercel.app/classes) &nbsp;|&nbsp; Filter example: [`/classes?category=Ballet`](https://rhythm-verse-dance-school-server.vercel.app/classes?category=Ballet)
-> - Deduplicated Instructors: [`/instructors`](https://rhythm-verse-dance-school-server.vercel.app/instructors)
+> - Approved Classes Catalog: [`/classes`](https://rhythm-verse-dance-school-server.vercel.app/classes) &nbsp;|&nbsp; Filter example: [`/classes?category=Ballet`](https://rhythm-verse-dance-school-server.vercel.app/classes?category=Ballet) &nbsp;|&nbsp; Detail example: [`/classes/6482ed4f2fc2edca6a92daac`](https://rhythm-verse-dance-school-server.vercel.app/classes/6482ed4f2fc2edca6a92daac)
+> - Deduplicated Instructors: [`/instructors`](https://rhythm-verse-dance-school-server.vercel.app/instructors) &nbsp;|&nbsp; Profile example: [`/instructors/mansiyavp%40gmail.com`](https://rhythm-verse-dance-school-server.vercel.app/instructors/mansiyavp%40gmail.com)
 > - Weekly Studio Schedule: [`/schedule`](https://rhythm-verse-dance-school-server.vercel.app/schedule)
 > - Interactive API Docs: [`/api-docs`](https://rhythm-verse-dance-school-server.vercel.app/api-docs) &nbsp;|&nbsp; Raw OpenAPI JSON: [`/api-docs.json`](https://rhythm-verse-dance-school-server.vercel.app/api-docs.json)
 
@@ -50,6 +51,8 @@ Production **Express 5**, **MongoDB 8**, **Stripe 23**, and **Firebase Auth** RE
 ## Project Overview & System Architecture
 
 This backend demonstrates practical, production-hardened REST API engineering: zero-trust Firebase ID Token verification via remote JWKS (`jose`), strict role-based access control (`student`, `instructor`, `admin`), IDOR ownership enforcement, Zod v4 request validation, server-authoritative Stripe payment pricing with signature-verified raw-body webhooks, deterministic metadata & WebP CDN image enrichment, and automated `node:test` + `supertest` integration testing.
+
+**MongoDB Collections (`rhythmVerseDB`):** `classes`, `users`, `selected`, `payments`, `classUpdates`, `reviews`, and `wishlist`.
 
 ```mermaid
 flowchart LR
