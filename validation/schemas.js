@@ -14,12 +14,34 @@ const httpUrlSchema = z
   .trim()
   .refine(isHttpUrl, { message: "Must be a valid http or https URL" });
 
+const scheduleSlotSchema = z.object({
+  day: z.enum([
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ]),
+  startTime: z.string().trim().regex(/^\d{2}:\d{2}$/, "Use HH:MM format"),
+  endTime: z.string().trim().regex(/^\d{2}:\d{2}$/, "Use HH:MM format"),
+});
+
 const createClassSchema = z.object({
   title: z.string().trim().min(2).max(120),
   image: httpUrlSchema,
   seats: z.coerce.number().int().min(1).max(1000),
   price: z.coerce.number().finite().min(0).max(100000),
   details: z.string().trim().min(10).max(2000),
+  category: z.string().trim().min(2).max(60).optional(),
+  level: z
+    .enum(["Beginner", "Intermediate", "Advanced", "All Levels"])
+    .optional(),
+  duration: z.string().trim().min(2).max(40).optional(),
+  studioRoom: z.string().trim().min(2).max(80).optional(),
+  schedule: z.array(scheduleSlotSchema).max(7).optional(),
+  syllabus: z.array(z.string().trim().min(3).max(240)).max(12).optional(),
   instructor: z
     .object({
       name: z.string().trim().min(1).max(120).optional(),
@@ -88,6 +110,16 @@ const paymentRecordSchema = z.object({
   selectedClassId: z.string().trim().min(1),
   image: z.string().trim().max(2000).optional(),
   date: z.string().trim().max(120).optional(),
+  paymentMethod: z.enum(["stripe", "demo"]).optional().default("stripe"),
+});
+
+const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+  comment: z.string().trim().min(5).max(1000),
+});
+
+const wishlistSchema = z.object({
+  classId: z.string().trim().min(1),
 });
 
 function formatZodError(error) {
@@ -108,5 +140,7 @@ module.exports = {
   selectedClassSchema,
   paymentIntentSchema,
   paymentRecordSchema,
+  reviewSchema,
+  wishlistSchema,
   formatZodError,
 };
