@@ -714,7 +714,7 @@ app.get("/instructors", async (req, res) => {
       map.set(email, {
         name: doc.instructor?.name || "Instructor",
         email: doc.instructor?.email || email,
-        image: doc.instructor?.image || "",
+        image: enriched.instructor?.image || "",
         specialtiesSet: new Set(),
         classCount: 0,
         totalStudents: 0,
@@ -829,10 +829,10 @@ app.get("/instructors/:email", async (req, res) => {
   }
 
   return res.json({
-    name: docs[0].instructor?.name || "Instructor",
-    email: docs[0].instructor?.email || targetEmail,
-    image: docs[0].instructor?.image || "",
-    bio: `${docs[0].instructor?.name || "This instructor"} specializes in ${specialties.join(
+    name: classes[0].instructor?.name || "Instructor",
+    email: classes[0].instructor?.email || targetEmail,
+    image: classes[0].instructor?.image || "",
+    bio: `${classes[0].instructor?.name || "This instructor"} specializes in ${specialties.join(
       ", "
     )} with ${totalStudents}+ enrolled dancers across ${classes.length} studio ${
       classes.length === 1 ? "course" : "courses"
