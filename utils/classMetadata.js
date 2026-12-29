@@ -236,6 +236,55 @@ function inferPreset(title = "") {
   };
 }
 
+const CDN_BASE = "https://rhythmverse-dance-school.web.app/images";
+
+const LEGACY_IMAGE_MAP = {
+  // Class cover images
+  "https://i.ibb.co/58YmxBY/folk-culture-dance-2.jpg": `${CDN_BASE}/classes/folk-culture-dance-2.webp`,
+  "https://i.ibb.co/yShZdwF/Street-Dance.jpg": `${CDN_BASE}/classes/street-dance.webp`,
+  "https://i.ibb.co/BPcfX9y/Musical-Theater-Dance.jpg": `${CDN_BASE}/classes/musical-theater-dance.webp`,
+  "https://i.ibb.co/P50T4yv/hip-hop-dance.jpg": `${CDN_BASE}/classes/hip-hop-dance.webp`,
+  "https://i.ibb.co/yFRGgqD/Contemporary-Fusion-dance.jpg": `${CDN_BASE}/classes/contemporary-fusion-dance.webp`,
+  "https://i.ibb.co/MM46sW5/Contemporary-dance.jpg": `${CDN_BASE}/classes/contemporary-dance.webp`,
+  "https://i.ibb.co/XVmp4L2/ballroom-dance.jpg": `${CDN_BASE}/classes/ballroom-dance.webp`,
+  "https://i.ibb.co/Y7gWWBH/tap-dance.jpg": `${CDN_BASE}/classes/tap-dance.webp`,
+  "https://i.ibb.co/kyCZfLr/ballet-dance.jpg": `${CDN_BASE}/classes/ballet-dance.webp`,
+  "https://i.ibb.co/0tgTsYh/latin-dance.jpg": `${CDN_BASE}/classes/latin-dance.webp`,
+  "https://i.ibb.co/dkXgX2s/jaaz-dance.jpg": `${CDN_BASE}/classes/jazz-dance.webp`,
+  "https://i.ibb.co/ThJ2R23/folk-culture-dance.jpg": `${CDN_BASE}/classes/cultural-style-dance.webp`,
+  "https://i.ibb.co/bW8zCBX/Urban-Styles-dance.jpg": `${CDN_BASE}/classes/urban-style-dance.webp`,
+  // Instructor portraits
+  "https://i.ibb.co/GpN0Lwx/mansiya-vp.gif": `${CDN_BASE}/instructors/mansiya-vp.webp`,
+  "https://i.ibb.co/M5K7jrf/les-twins.webp": `${CDN_BASE}/instructors/les-twins.webp`,
+  "https://i.ibb.co/XWDTkYk/Joan-Bayley.jpg": `${CDN_BASE}/instructors/joan-bayley.webp`,
+  "https://i.ibb.co/tJMMJcs/MC-Hammer.webp": `${CDN_BASE}/instructors/mc-hammer.webp`,
+  "https://i.ibb.co/rM3pFYy/akram-khan.jpg": `${CDN_BASE}/instructors/akram-khan.webp`,
+  "https://i.ibb.co/KbCZ5My/Martha-Graham.jpg": `${CDN_BASE}/instructors/martha-graham.webp`,
+  "https://i.ibb.co/wdr7dq5/arthur-murray.webp": `${CDN_BASE}/instructors/arthur-murray.webp`,
+  "https://i.ibb.co/sjYRZBQ/Savion-Glover.webp": `${CDN_BASE}/instructors/savion-glover.webp`,
+  "https://i.ibb.co/dGPH3QH/Henry-Danton.webp": `${CDN_BASE}/instructors/henry-danton.webp`,
+  "https://i.ibb.co/mt52VCs/Albert-Torres.jpg": `${CDN_BASE}/instructors/albert-torres.webp`,
+  "https://i.ibb.co/61G4hQv/Graciela-Daniele.webp": `${CDN_BASE}/instructors/graciela-daniele.webp`,
+  "https://lh3.googleusercontent.com/a/AAcHTtd4y0DZlCh-1GqILYt7Ihrxn0pR4RJfZSj-ysrwNg=s96-c": `${CDN_BASE}/instructors/alaul-bashar.webp`,
+};
+
+const INSTRUCTOR_EMAIL_IMAGE_MAP = {
+  "safa@kabir.com": `${CDN_BASE}/instructors/safa-kabir.webp`,
+  "alaulbasharkamrul@gmail.com": `${CDN_BASE}/instructors/alaul-bashar.webp`,
+};
+
+function resolveOptimizedImage(url, { instructorEmail, fallback } = {}) {
+  const emailKey = String(instructorEmail || "").trim().toLowerCase();
+  if (emailKey && INSTRUCTOR_EMAIL_IMAGE_MAP[emailKey]) {
+    return INSTRUCTOR_EMAIL_IMAGE_MAP[emailKey];
+  }
+  const cleanUrl = typeof url === "string" ? url.trim() : "";
+  if (cleanUrl && LEGACY_IMAGE_MAP[cleanUrl]) {
+    return LEGACY_IMAGE_MAP[cleanUrl];
+  }
+  return cleanUrl || fallback || "";
+}
+
 function enrichClassDoc(doc, ratingStats) {
   if (!doc) return doc;
   const preset = inferPreset(doc.title);
@@ -250,8 +299,19 @@ function enrichClassDoc(doc, ratingStats) {
       : 0;
   const reviewCount = ratingStats ? ratingStats.reviewCount : 0;
 
+  const enrichedInstructor = doc.instructor
+    ? {
+        ...doc.instructor,
+        image: resolveOptimizedImage(doc.instructor.image, {
+          instructorEmail: doc.instructor.email,
+        }),
+      }
+    : doc.instructor;
+
   return {
     ...doc,
+    image: resolveOptimizedImage(doc.image),
+    instructor: enrichedInstructor,
     seats,
     students,
     price,
@@ -283,5 +343,6 @@ module.exports = {
   STUDIO_ROOMS,
   inferPreset,
   enrichClassDoc,
+  resolveOptimizedImage,
   getDayRank,
 };
